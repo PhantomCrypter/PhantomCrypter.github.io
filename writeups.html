@@ -5,10 +5,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Writeups</title>
+  <title>Writeups | La Madriguera</title>
 
   <meta name="description" content="Writeups paso a paso de máquinas y retos de seguridad informática: Hack The Box, TryHackMe y CTFs." />
-  <meta property="og:title" content="Writeups" />
+  <meta property="og:title" content="Writeups | La Madriguera" />
   <meta property="og:description" content="Writeups paso a paso de máquinas y retos de seguridad informática: Hack The Box, TryHackMe y CTFs." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://phantomcrypter.github.io/writeups.html" />
@@ -16,92 +16,127 @@
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" href="assets/img/favicon.png" />
   <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="preload" as="image" href="/assets/img/bg-calle.webp" media="(min-width: 769px)">
+  <link rel="preload" as="image" href="/assets/img/bg-calle-m.webp" media="(max-width: 768px)">
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code&display=swap" rel="stylesheet">
 </head>
-<body>
+<body data-scene="rain">
   {% include nav.html %}
 
   <main>
-    <section style="text-align: center; margin: 2rem;">
-      <h1 class="glitch">Writeups Técnicos</h1>
+    <header class="page-head">
+      <h1 class="glitch" data-text="Writeups Técnicos">Writeups Técnicos</h1>
       <p>Guías paso a paso para resolver retos de seguridad informática (Hack The Box, TryHackMe, CTFs).</p>
-      <div>
-        <button class="filter-btn" onclick="filterWriteups('all')">Todos</button>
-        <button class="filter-btn" onclick="filterWriteups('linux')">Linux</button>
-        <button class="filter-btn" onclick="filterWriteups('windows')">Windows</button>
-      </div>
-    </section>
+    </header>
+
+    <!-- Filtros -->
+    <div class="filters" role="group" aria-label="Filtrar por sistema operativo">
+      <button type="button" class="filter-btn" data-category="all">Todos</button>
+      <button type="button" class="filter-btn" data-category="Linux">Linux</button>
+      <button type="button" class="filter-btn" data-category="Windows">Windows</button>
+    </div>
 
     <section class="projects-container" id="writeups-list">
-      <!-- Tarjeta 1 -->
-      <div class="project-card linux" style="background-image: url('/assets/img/writeups/shocker/shocker_banner.webp');">
+
+      <!-- Writeup 1 -->
+      <div class="project-card" data-category="Linux" style="background-image: url('/assets/img/writeups/shocker/shocker_banner.webp');">
         <a class="card-link" href="/writeups/shocker.html" aria-label="Shocker Writeup"></a>
         <div class="project-content">
+          <span class="card-tag">Linux</span>
           <h2>Shocker</h2>
           <p>Introducción a la vulnerabilidad Shellshock y comprensión del directorio cgi-bin</p>
-          <a class="project-link" href="/writeups/shocker.html">Leer más</a>
+          <a class="project-link" href="/writeups/shocker.html">Leer más →</a>
         </div>
       </div>
-      <!-- Tarjeta 2 -->
-      <div class="project-card linux" style="background-image: url('/assets/img/writeups/poison/poison_banner.webp');">
+
+      <!-- Writeup 2 -->
+      <div class="project-card" data-category="Linux" style="background-image: url('/assets/img/writeups/poison/poison_banner.webp');">
         <a class="card-link" href="/writeups/poison.html" aria-label="Poison Writeup"></a>
         <div class="project-content">
+          <span class="card-tag">Linux</span>
           <h2>Poison</h2>
           <p>Resolución del reto Poison en Hack The Box</p>
-          <a class="project-link" href="/writeups/poison.html">Leer más</a>
+          <a class="project-link" href="/writeups/poison.html">Leer más →</a>
         </div>
       </div>
-       <!-- Tarjeta 3 -->
-      <div class="project-card linux" style="background-image: url('/assets/img/writeups/nibbles/nibbles_banner.webp');">
+
+      <!-- Writeup 3 -->
+      <div class="project-card" data-category="Linux" style="background-image: url('/assets/img/writeups/nibbles/nibbles_banner.webp');">
         <a class="card-link" href="/writeups/nibbles.html" aria-label="Nibbles Writeup"></a>
         <div class="project-content">
+          <span class="card-tag">Linux</span>
           <h2>Nibbles</h2>
           <p>Resolución del reto Nibbles en Hack The Box</p>
-          <a class="project-link" href="/writeups/nibbles.html">Leer más</a>
+          <a class="project-link" href="/writeups/nibbles.html">Leer más →</a>
         </div>
       </div>
-       <!-- Tarjeta 4 -->
-      <div class="project-card linux" style="background-image: url('/assets/img/writeups/lame/lame_banner.webp');">
+
+      <!-- Writeup 4 -->
+      <div class="project-card" data-category="Linux" style="background-image: url('/assets/img/writeups/lame/lame_banner.webp');">
         <a class="card-link" href="/writeups/lame.html" aria-label="Lame Writeup"></a>
         <div class="project-content">
+          <span class="card-tag">Linux</span>
           <h2>Lame</h2>
           <p>Resolución del reto Lame en Hack The Box</p>
-          <a class="project-link" href="/writeups/lame.html">Leer más</a>
+          <a class="project-link" href="/writeups/lame.html">Leer más →</a>
         </div>
       </div>
-       <!-- Tarjeta 5 -->
-      <div class="project-card linux" style="background-image: url('/assets/img/writeups/devvortex/devvortex_banner.webp');">
+
+      <!-- Writeup 5 -->
+      <div class="project-card" data-category="Linux" style="background-image: url('/assets/img/writeups/devvortex/devvortex_banner.webp');">
         <a class="card-link" href="/writeups/devvortex.html" aria-label="Devvortex Writeup"></a>
         <div class="project-content">
+          <span class="card-tag">Linux</span>
           <h2>Devvortex</h2>
           <p>Resolución del reto Devvortex en Hack The Box</p>
-          <a class="project-link" href="/writeups/devvortex.html">Leer más</a>
+          <a class="project-link" href="/writeups/devvortex.html">Leer más →</a>
         </div>
       </div>
-       <!-- Tarjeta 6 -->
-      <div class="project-card windows" style="background-image: url('/assets/img/writeups/jerry/jerry_banner.webp');">
+
+      <!-- Writeup 6 -->
+      <div class="project-card" data-category="Windows" style="background-image: url('/assets/img/writeups/jerry/jerry_banner.webp');">
         <a class="card-link" href="/writeups/jerry.html" aria-label="Jerry Writeup"></a>
         <div class="project-content">
+          <span class="card-tag">Windows</span>
           <h2>Jerry</h2>
           <p>Resolución del reto Jerry en Hack The Box</p>
-          <a class="project-link" href="/writeups/jerry.html">Leer más</a>
+          <a class="project-link" href="/writeups/jerry.html">Leer más →</a>
         </div>
       </div>
+
     </section>
 
+    <p class="empty-state" id="writeups-empty" hidden>Todavía no hay writeups en esta categoría.</p>
+  </main>
+
   <script>
-    function filterWriteups(category) {
-      const cards = document.querySelectorAll('.project-card');
+    const buttons = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.project-card');
+    const empty = document.getElementById('writeups-empty');
+
+    function applyFilter(category) {
+      let visible = 0;
+
       cards.forEach(card => {
-        if (category === 'all') {
-          card.style.display = 'flex';
-        } else if (!card.classList.contains(category)) {
-          card.style.display = 'none';
-        } else {
-          card.style.display = 'flex';
-        }
+        const match = category === 'all' || card.dataset.category === category;
+        card.style.display = match ? 'flex' : 'none';
+        if (match) visible++;
       });
+
+      buttons.forEach(button => {
+        const on = button.dataset.category === category;
+        button.classList.toggle('is-active', on);
+        button.setAttribute('aria-pressed', String(on));
+      });
+
+      empty.hidden = visible > 0;
     }
+
+    buttons.forEach(button => {
+      button.addEventListener('click', () => applyFilter(button.dataset.category));
+    });
+
+    applyFilter('all');
   </script>
 </body>
 </html>

@@ -5,10 +5,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sobre mí</title>
+  <title>Sobre mí | La Madriguera</title>
 
   <meta name="description" content="Sobre mí: entusiasta autodidacta de la ciberseguridad enfocado en Red Team, hacking ético y análisis técnico de vulnerabilidades." />
-  <meta property="og:title" content="Sobre mí" />
+  <meta property="og:title" content="Sobre mí | La Madriguera" />
   <meta property="og:description" content="Sobre mí: entusiasta autodidacta de la ciberseguridad enfocado en Red Team, hacking ético y análisis técnico de vulnerabilidades." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://phantomcrypter.github.io/about.html" />
@@ -16,10 +16,13 @@
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" href="assets/img/favicon.png" />
   <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="preload" as="image" href="/assets/img/bg-sobre-mi.webp" media="(min-width: 769px)">
+  <link rel="preload" as="image" href="/assets/img/bg-sobre-mi-m.webp" media="(max-width: 768px)">
   <!-- Fuente estilo terminal -->
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code&display=swap" rel="stylesheet">
 </head>
-<body class="page-about">
+
+<body data-scene="kitsune">
 
   <!-- Barra de navegación -->
   {% include nav.html %}
@@ -84,7 +87,7 @@
           <img src="assets/img/htb-avatar.webp" alt="Avatar de PhantomCrypter" width="96" height="96">
           <div class="about-id-text">
             <p class="whoami"><span class="typing">$ whoami</span></p>
-            <h1>PhantomCrypter</h1>
+            <h1>Honnari</h1>
             <p class="about-role">Red Team · Hacking ético · Costa Rica</p>
             <div class="chips">
               <span class="chip">Master HTB</span>
@@ -209,8 +212,6 @@
         </div>
 
       </section>
-      <br>
-      <br>
     </div>
   </main>
 </body>

@@ -5,10 +5,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Contacto</title>
+  <title>Contacto | La Madriguera</title>
 
   <meta name="description" content="Contacto: formas de comunicarte conmigo a través de mis redes sociales y perfiles profesionales." />
-  <meta property="og:title" content="Contacto" />
+  <meta property="og:title" content="Contacto | La Madriguera" />
   <meta property="og:description" content="Contacto: formas de comunicarte conmigo a través de mis redes sociales y perfiles profesionales." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://phantomcrypter.github.io/contact.html" />
@@ -16,93 +16,30 @@
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" href="assets/img/favicon.png" />
   <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="preload" as="image" href="/assets/img/bg-sobre-mi.webp" media="(min-width: 769px)">
+  <link rel="preload" as="image" href="/assets/img/bg-sobre-mi-m.webp" media="(max-width: 768px)">
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code&display=swap" rel="stylesheet">
 </head>
-<body>
+
+<body data-scene="kitsune">
 
   <!-- Barra de navegación -->
   {% include nav.html %}
-  <div class="terminal-layer"></div>
+
   <main>
     <section class="contacto">
-      <h1>Contacto</h1>
+      <h1 class="glitch" data-text="Contacto">Contacto</h1>
 
       <p>¿Quieres ponerte en contacto conmigo? Puedes escribirme directamente por cualquiera de mis redes sociales:</p>
-      
-
-      <br>
 
       <ul class="contact-list">
-        <li><strong>GitHub:</strong> <a href="https://github.com/PhantomCrypter" target="_blank">github.com/PhantomCrypter</a></li>
-        <li><strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/gabrielp%C3%A9rez-959645213" target="_blank">https://www.linkedin.com/in/gabrielp%C3%A9rez-959645213</a></li>
-        <li><strong>Twitch:</strong> <a href="https://twitch.tv/Kallrize" target="_blank">twitch.tv/Kallrize</a></li>
-        <li><strong>Instagram:</strong> <a href="https://www.instagram.com/kallrizzz/" target="_blank">kallrizzz</a> </li>
+        <li><strong>GitHub:</strong> <a href="https://github.com/PhantomCrypter" target="_blank" rel="noopener">github.com/PhantomCrypter</a></li>
+        <li><strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/gabrielp%C3%A9rez-959645213" target="_blank" rel="noopener">Ver perfil</a></li>
+        <li><strong>Twitch:</strong> <a href="https://twitch.tv/Kallrize" target="_blank" rel="noopener">twitch.tv/Kallrize</a></li>
+        <li><strong>Instagram:</strong> <a href="https://www.instagram.com/kallrizzz/" target="_blank" rel="noopener">kallrizzz</a></li>
       </ul>
-
     </section>
   </main>
-  <script>
-const logs = [
-  "[BOOTING SYSTEM...]",
-  "[OK] Listening on port 1337",
-  "[+] Loaded module: DedSecEngine.dll",
-  "[WARNING] Anomaly detected",
-  "[*] Injecting payload...",
-  "[!] Connection from 192.168.0.66",
-  "[+++] SYSTEM ONLINE ▓▒░",
-  "[×] DNS fail: ghost.local",
-  "[RETRYING...]",
-  "[TRACE ROUTE ACTIVE]",
-  "[SESSION: UNSTABLE]",
-  "[LOG: intercepted packet]",
-  "[MEMORY LEAK: 0xD15EA5E]"
-];
-
-function randomGlitch(text) {
-  const chars = ['▓','▒','░','█','X','!','@','#','$', '%', '&', '*'];
-  return text.replace(/[a-zA-Z0-9]/g, c => Math.random() < 0.05 ? chars[Math.floor(Math.random()*chars.length)] : c);
-}
-
-function createLog() {
-  const text = logs[Math.floor(Math.random() * logs.length)];
-  const el = document.createElement('div');
-  el.classList.add('terminal-text');
-  el.style.top = `${Math.random() * window.innerHeight}px`;
-  el.style.left = `${Math.random() * window.innerWidth}px`;
-  el.innerText = randomGlitch(text);
-
-  // Cambiar el contenido dinámicamente tipo glitch
-  const interval = setInterval(() => {
-    el.innerText = randomGlitch(text);
-  }, 500 + Math.random() * 1000);
-
-  // Borrar después de animación
-  setTimeout(() => {
-    clearInterval(interval);
-    el.remove();
-  }, 20000);
-
-  document.querySelector('.terminal-layer').appendChild(el);
-}
-
-// Generar logs cada 1.5 segundos
-setInterval(createLog, 1500);
-
-// Inicializar con algunos logs
-for (let i = 0; i < 10; i++) {
-  createLog();
-}
-</script>
-
-<!-- Alerta de Virus Demoníaco -->
-<!-- Mejor nada talvez en un futuro-->
-<!-- Script externo para el BSOD -->
-<!-- <script src="assets/js/bsod.js"></script> -->
-
-
 </body>
 
 </html>
-
-
-

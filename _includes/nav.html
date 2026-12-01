@@ -1,12 +1,61 @@
-<nav>
-  <ul>
+<nav class="site-nav" id="site-nav" aria-label="Principal">
+  <!-- Marca (solo visible en móvil; en escritorio va en el centro del menú) -->
+  <a class="nav-brand nav-brand-mobile" href="/index.html" aria-label="Honnari, inicio">
+    <img src="/assets/img/honnari-logo.webp" alt="Honnari" width="98" height="44">
+  </a>
+
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Abrir menú">☰</button>
+
+  <ul class="nav-links" id="nav-menu">
     <li><a href="/index.html">Inicio</a></li>
     <li><a href="/projects.html">Proyectos</a></li>
     <li><a href="/blog.html">Blog</a></li>
     <li><a href="/notes.html">Notas</a></li>
+
+    <li class="nav-brand-li">
+      <a class="nav-brand" href="/index.html" aria-label="Honnari, inicio">
+        <img src="/assets/img/honnari-logo.webp" alt="Honnari" width="98" height="44">
+      </a>
+    </li>
+
     <li><a href="/writeups.html">Writeups</a></li>
     <li><a href="/achievements.html">Achievements</a></li>
     <li><a href="/about.html">Sobre mí</a></li>
     <li><a href="/contact.html">Contacto</a></li>
   </ul>
 </nav>
+
+<!-- Niebla, pétalos, lluvia... (el script evita ejecutarse dos veces si ya estuviera cargado en la página) -->
+<script src="/assets/js/atmosphere.js" defer></script>
+
+<script>
+  (function () {
+    var nav = document.getElementById('site-nav');
+    if (!nav) return;
+
+    // Marca la página actual (y su sección: /blog/osi.html resalta "Blog")
+    function norm(p) {
+      p = p.replace(/\.html$/, '').replace(/\/+$/, '');
+      return (p === '' || p === '/index') ? '/' : p;
+    }
+    var here = norm(location.pathname);
+    nav.querySelectorAll('.nav-links a[href]').forEach(function (a) {
+      if (a.classList.contains('nav-brand')) return;
+      var target = norm(new URL(a.href).pathname);
+      var on = target === '/' ? here === '/' : (here === target || here.indexOf(target + '/') === 0);
+      if (on) a.setAttribute('aria-current', 'page');
+    });
+
+    // Menú plegable en móvil
+    var btn = nav.querySelector('.nav-toggle');
+    function setOpen(open) {
+      nav.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+      btn.textContent = open ? '✕' : '☰';
+    }
+    btn.addEventListener('click', function () { setOpen(!nav.classList.contains('open')); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+    nav.addEventListener('click', function (e) { if (e.target.closest('.nav-links a')) setOpen(false); });
+  })();
+</script>

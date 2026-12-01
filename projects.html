@@ -5,10 +5,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Proyectos</title>
+  <title>Proyectos | La Madriguera</title>
 
   <meta name="description" content="Proyectos personales de ciberseguridad: scripts, herramientas y experimentos de hacking." />
-  <meta property="og:title" content="Proyectos" />
+  <meta property="og:title" content="Proyectos | La Madriguera" />
   <meta property="og:description" content="Proyectos personales de ciberseguridad: scripts, herramientas y experimentos de hacking." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://phantomcrypter.github.io/projects.html" />
@@ -16,27 +16,30 @@
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" href="assets/img/favicon.png" />
   <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="preload" as="image" href="/assets/img/bg-cementerio.webp" media="(min-width: 769px)">
+  <link rel="preload" as="image" href="/assets/img/bg-cementerio-m.webp" media="(max-width: 768px)">
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code&display=swap" rel="stylesheet">
 </head>
-<body>
+<script src="/assets/js/atmosphere.js" defer></script>
+<body data-scene="cemetery">
 
   <!-- Barra de navegación -->
   {% include nav.html %}
 
-   <header style="text-align: center;">
-    <h1>Vez algo que te guste?</h1>
+  <header class="page-head">
+    <h1 class="glitch" data-text="¿Ves algo que te guste?">¿Ves algo que te guste?</h1>
     <p>Explora proyectos e ideas de hacking</p>
   </header>
 
   <main class="projects-container">
 
     <!-- Proyecto: Plugin Wlan -->
-    <div class="project-card" style="background-image: url('assets/img/eye.webp');">
+    <div class="project-card" style="background-image: url('/assets/img/eye.webp');">
       <a class="card-link" href="/projects/plugin-wlan.html" aria-label="Plugin de Wlans para la Polybar"></a>
       <div class="project-content">
         <h2>Plugin de Wlans para la Polybar</h2>
         <p>Muestra redes disponibles en tiempo real directamente desde tu Polybar.</p>
-        <a href="/projects/plugin-wlan.html" class="project-link">Ver proyecto</a>
+        <a href="/projects/plugin-wlan.html" class="project-link">Ver proyecto →</a>
       </div>
     </div>
 
@@ -46,7 +49,7 @@
       <div class="project-content">
         <h2>Crawler en Página Estática</h2>
         <p>Explora y analiza el contenido HTML de sitios estáticos de forma personalizada.</p>
-        <a href="/projects/crawler-estatico.html" class="project-link">Ver proyecto</a>
+        <a href="/projects/crawler-estatico.html" class="project-link">Ver proyecto →</a>
       </div>
     </div>
 
@@ -54,4 +57,3 @@
 
 </body>
 </html>
-

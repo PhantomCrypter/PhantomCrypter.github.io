@@ -16,8 +16,11 @@
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" href="assets/img/favicon.png" />
   <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="preload" as="image" href="/assets/img/bg-santuario.webp" media="(min-width: 769px)">
+  <link rel="preload" as="image" href="/assets/img/bg-santuario-m.webp" media="(max-width: 768px)">
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code&display=swap" rel="stylesheet">
 </head>
+<script src="/assets/js/atmosphere.js" defer></script>
 <body>
   {% include nav.html %}
 
@@ -43,7 +46,7 @@
       <span class="cmd"> cat /etc/motd</span>
     </div>
     <div class="hero-line">
-      <span class="output" style="color:#ff5555;">[ La Madriguera — break. learn. repeat. ]</span>
+      <span class="output" style="color:var(--crimson);">[ La Madriguera — break. learn. repeat. ]</span>
     </div>
 
     <div class="hero-line" style="margin-top:0.6rem;">
@@ -67,7 +70,7 @@
     </p>
     <a href="projects.html" class="btn">→ Ver mis proyectos</a>
 
-    <hr style="border-color:#1a1a1a; margin: 1.75rem 0;">
+    <hr style="border-color:var(--line); margin: 1.75rem 0;">
 
     <h2>💻 ¿Por qué comparto todo esto?</h2>
     <p>
