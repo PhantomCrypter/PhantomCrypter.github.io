@@ -1411,3 +1411,24 @@ body[data-scene="kitsune"]::before {
     margin-right: clamp(2rem, 7vw, 7rem);
   }
 }
+
+/* ==========================================================================
+   AMBIENTE "GUARIDA": el ronin hacker en su cuarto (contacto) — body[data-scene="den"]
+   ========================================================================== */
+body[data-scene="den"]::before {
+  background-image:
+    linear-gradient(180deg, rgba(7, 5, 15, 0.3) 0%, rgba(7, 5, 15, 0.66) 100%),
+    url("/assets/img/bg-guarida.webp");
+}
+
+@media (max-width: 768px) {
+  body[data-scene="den"]::before {
+    background-image:
+      linear-gradient(180deg, rgba(7, 5, 15, 0.36) 0%, rgba(7, 5, 15, 0.72) 100%),
+      url("/assets/img/bg-guarida-m.webp");
+  }
+}
+
+/* Sobre mí sobre la guarida: la imagen tiene monitores muy brillantes, así que los paneles son algo más opacos */
+body[data-scene="den"] .about { background-color: rgba(8, 5, 18, 0.8); }
+body[data-scene="den"] .htb-panel { background-color: rgba(8, 5, 18, 0.88); }
