@@ -1,0 +1,258 @@
+---
+---
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cicada | HTB</title>
+
+  <meta name="description" content="Writeup de la máquina Cicada de Hack The Box: enumeración, explotación y escalada de privilegios." />
+  <meta property="og:title" content="Cicada | HTB" />
+  <meta property="og:description" content="Writeup de la máquina Cicada de Hack The Box: enumeración, explotación y escalada de privilegios." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://phantomcrypter.github.io/writeups/cicada.html" />
+  <meta property="og:image" content="https://phantomcrypter.github.io/assets/img/og-default.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png" />
+
+  <!-- Estilos principales -->
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <!-- Fuente y resaltado de código -->
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
+  <script defer>document.addEventListener('DOMContentLoaded', function () { hljs.highlightAll(); });</script>
+</head>
+<body class="glitch-bg">
+  {% include nav.html %}
+
+  <main class="blog-container">
+    <section class="blog-post">
+      <div class="terminal-box">
+        <a href="../writeups.html">← Volver a Writeups</a>
+        <h1>Cicada // Windows // Easy // HTB</h1>
+
+        <div class="img-placeholder">
+          <img src="../assets/img/writeups/cicada/cicada_banner.webp" alt="Banner de la máquina Cicada de Hack The Box">
+        </div>
+
+        <article>
+
+          <section id="introduccion">
+            <p>En esta máquina se van a entender las técnicas principales para empezar a aprender cómo vulnerar directorios activos.</p>
+            <p>Principalmente sirve para entender las fases que se deben explorar y el uso de sus herramientas principales.</p>
+          </section>
+
+          <section id="reconocimiento">
+            <h2>Fase de reconocimiento</h2>
+            <p>Primero hago un análisis de puertos con nmap hacia el servidor para ver cuáles se encuentran abiertos:</p>
+            <pre><code class="language-bash">sudo nmap -sS -p- --open --min-rate 5000 10.129.231.149 -Pn -vvv -oG Ports</code></pre>
+            <ul>
+              <li><strong style="color:aquamarine">-sS</strong>: Escaneo SYN (más rápido y discreto)</li>
+              <li><strong style="color:aquamarine">-p-</strong>: Escaneo de todos los puertos</li>
+              <li><strong style="color:aquamarine">--open</strong>: Mostrar solo puertos abiertos</li>
+              <li><strong style="color:aquamarine">--min-rate 5000</strong>: Establecer una tasa mínima de paquetes por segundo</li>
+              <li><strong style="color:aquamarine">-Pn</strong>: Omite el ping de host, lo que hace que el escaneo sea más rápido</li>
+              <li><strong style="color:aquamarine">-vvv</strong>: Modo muy detallado (verbose)</li>
+              <li><strong style="color:aquamarine">-oG Ports</strong>: Guardar los resultados en formato Grepable</li>
+            </ul>
+            <br>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/cicada/cicada_nmap.webp" alt="Resultado del escaneo de puertos con nmap mostrando los puertos abiertos" loading="lazy">
+            </div>
+            <br>
+            <p>Una vez vemos los puertos abiertos, podemos revisar qué servicios y versiones están corriendo en ellos:</p>
+            <pre><code class="language-bash">sudo nmap -sCV -p 53,88,135,139,389,445,464,593,636,3268,3269,5985,56799 10.129.231.149 -oN Versions</code></pre>
+            <ul>
+              <li><strong style="color:aquamarine">-sCV</strong>: Escaneo de scripts y detección de versión</li>
+              <li><strong style="color:aquamarine">-p</strong>: Sirve para indicar los puertos que se quieren escanear</li>
+              <li><strong style="color:aquamarine">-oN Versions</strong>: Guardar los resultados en formato Nmap</li>
+            </ul>
+            <br>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/cicada/cicada_nmap2.webp" alt="Detección de los servicios corriendo en nmap" loading="lazy">
+            </div>
+            <br>
+            <p>Una vez terminado el escaneo podemos fijarnos en datos importantes como el nombre del dominio (<strong>cicada.htb</strong>) y el nombre del DC (<strong>CICADA-DC.cicada.htb</strong>).</p>
+            <p>Además vemos servicios importantes como SMB, LDAP y Kerberos, que son comunes en servidores Windows.</p>
+            <p>Otro servicio interesante es el puerto 5985, que corresponde a WinRM (Windows Remote Management), el cual podemos aprovechar para obtener acceso remoto al sistema si conseguimos las credenciales correctas.</p>
+            <br>
+            <p><strong>Nota:</strong> A partir de aquí las imágenes muestran crackmapexec, que era la herramienta que se usaba anteriormente; sin embargo, los comandos que coloco hacen uso de NetExec, que es su sucesora. Su funcionamiento es el mismo.</p>
+          </section>
+
+          <section id="enumeracion-smb">
+            <h2>Enumeración de SMB</h2>
+            <p>Al intentar listar recursos compartidos en el servidor SMB con credenciales nulas obtengo un error de acceso denegado:</p>
+            <pre><code class="language-bash">netexec smb 10.129.231.149 -u '' -p '' --shares</code></pre>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/cicada/cicada_shares.webp" alt="Intento de listar recursos compartidos en el servidor SMB con credenciales nulas" loading="lazy">
+            </div>
+            <br>
+            <p>Como en esta prueba no nos han dado credenciales válidas, debemos pensar en aquellas que vienen por defecto en los sistemas Windows y que por seguridad deberían estar desactivadas.</p>
+            <p>En este caso podemos probar con el usuario Guest sin proporcionar contraseña:</p>
+            <pre><code class="language-bash">netexec smb 10.129.231.149 -u 'Guest' -p '' --shares</code></pre>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/cicada/cicada_shares2.webp" alt="Intento de listar recursos compartidos en el servidor SMB con el usuario Guest y sin contraseña" loading="lazy">
+            </div>
+            <br>
+            <p>Ahora sí podemos ver los recursos compartidos disponibles y, además, el usuario Guest tiene permisos de lectura dentro del directorio HR.</p>
+            <p>Sabiendo esto, podemos acceder al directorio HR para obtener información sensible haciendo uso de smbclient:</p>
+            <pre><code class="language-bash">smbclient //10.129.231.149/HR -U Guest</code></pre>
+            <p>Cuando pida la contraseña, simplemente se presiona Enter, ya que el usuario Guest no tiene contraseña asignada.</p>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/cicada/cicada_smbclient.webp" alt="Acceso al directorio HR con smbclient usando el usuario Guest" loading="lazy">
+            </div>
+            <br>
+            <p>Una vez dentro listamos el contenido y vemos un archivo llamado <strong>Notice from HR.txt</strong>, que podemos descargar con <code>get</code> para leerlo en local.</p>
+            <p>Al abrirlo vemos que proporcionan una contraseña temporal por defecto, pero sin indicar a qué usuario pertenece.</p>
+            <p>Esto indica que el siguiente paso puede ser probar esa contraseña con varios usuarios para ver cuál de ellos no la ha cambiado aún.</p>
+          </section>
+
+          <section id="enumeracion-usuarios">
+            <h2>Enumeración de usuarios</h2>
+            <p>En entornos de AD, cualquier usuario del dominio (incluso uno con pocos privilegios como Guest) puede consultar por LDAP los objetos que existen dentro: usuarios, equipos, políticas, etc.</p>
+            <p>Vamos a aprovechar esto para enumerar los usuarios del dominio:</p>
+            <pre><code class="language-bash">nxc ldap 10.129.231.149 -u 'Guest' -p '' --users-export users.txt</code></pre>
+            <p>Aquí uso una imagen de otra máquina que hice después, en la cual encontré una forma más simple de enumerar usuarios. El resultado es el mismo, pero esta forma no necesita impacket ni regex para limpiar la salida.</p>
+            <p>De igual forma muestro las 2 imágenes para que puedan ver la diferencia entre ambas.</p>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/cicada/cicada_ldap.webp" alt="Enumeración de usuarios en el dominio con el usuario Guest" loading="lazy">
+            </div>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/cicada/cicada_ldap2.webp" alt="Enumeración de usuarios en el dominio con el usuario Guest usando otra herramienta" loading="lazy">
+            </div>
+            <br>
+            <p>Con la lista de usuarios hacemos un password spraying con la contraseña que encontramos en el archivo de HR, para ver si alguno no la ha cambiado:</p>
+            <pre><code class="language-bash">nxc smb 10.129.231.149 -u 'users.txt' -p 'Cicada$M6Corpb*@Lp#nZp!8' --shares</code></pre>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/cicada/cicada_bruteforce.webp" alt="Password spraying con la contraseña temporal encontrada en el archivo de HR" loading="lazy">
+            </div>
+            <br>
+            <p>Al finalizar vemos que el usuario <strong>michael.wrightson</strong> aún no ha cambiado la contraseña temporal.</p>
+            <p>Al verificar las credenciales vemos que podemos leer los recursos compartidos, por lo que son válidas, pero no tenemos acceso a nada nuevo.</p>
+            <p>Estando dentro de un AD es buena idea volver a enumerar los usuarios para ver si alguno tiene en su descripción información sensible:</p>
+            <pre><code class="language-bash">nxc smb 10.129.231.149 -u 'michael.wrightson' -p 'Cicada$M6Corpb*@Lp#nZp!8' --users</code></pre>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/cicada/cicada_enumusers.webp" alt="Enumeración de usuarios en el dominio con el usuario michael.wrightson" loading="lazy">
+            </div>
+            <br>
+            <p>Efectivamente, el usuario <strong>david.orelious</strong> tiene su contraseña en la descripción: <strong>aRt$Lp#7t*VQ!3</strong></p>
+            <p>Al verificar sus credenciales vemos que esta vez sí tenemos acceso al directorio DEV:</p>
+            <pre><code class="language-bash">nxc smb 10.129.231.149 -u 'david.orelious' -p 'aRt$Lp#7t*VQ!3' --shares</code></pre>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/cicada/cicada_dev.webp" alt="Acceso al directorio DEV con el usuario david.orelious" loading="lazy">
+            </div>
+            <br>
+            <p>Con este acceso ingresamos al directorio DEV usando smbclient:</p>
+            <pre><code class="language-bash">smbclient //10.129.231.149/DEV -U 'david.orelious%aRt$Lp#7t*VQ!3'</code></pre>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/cicada/cicada_smbclient2.webp" alt="Acceso al directorio DEV con smbclient usando el usuario david.orelious" loading="lazy">
+            </div>
+            <br>
+            <p>Al descargar y leer el archivo vemos que es un script de PowerShell que se encarga principalmente de crear respaldos.</p>
+            <p>Lo más interesante es que esta tarea la ejecuta otro usuario, <strong>emily.oscars</strong>, y además sus credenciales están escritas en el script.</p>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/cicada/cicada_script.webp" alt="Contenido del script de PowerShell encontrado en el directorio DEV" loading="lazy">
+            </div>
+          </section>
+
+          <section id="acceso-inicial">
+            <h2>Acceso inicial</h2>
+            <p>Con estos datos probamos el servicio WinRM para comprobar si con este usuario obtenemos acceso remoto:</p>
+            <pre><code class="language-bash">evil-winrm -u 'emily.oscars' -p 'Q!3@Lp#Mb*7t*Vt' -i 10.129.231.149</code></pre>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/cicada/cicada_winrm.webp" alt="Acceso remoto al servidor con evil-winrm usando el usuario emily.oscars" loading="lazy">
+            </div>
+            <br>
+            <p>Una vez dentro podemos comprobar si la primera bandera se encuentra en el sistema:</p>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/cicada/cicada_flag1.webp" alt="Primera bandera encontrada en el servidor" loading="lazy">
+            </div>
+          </section>
+
+          <section id="escalada-de-privilegios">
+            <h2>Escalada de privilegios</h2>
+            <p>Ya tenemos la primera bandera, pero en el script había algo muy curioso: este usuario tiene permisos para crear respaldos. Esto lo podemos comprobar:</p>
+            <pre><code class="language-bash">whoami /priv</code></pre>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/cicada/cicada_priv.webp" alt="Privilegios del usuario emily.oscars en el servidor" loading="lazy">
+            </div>
+            <br>
+            <p>Al listar los privilegios comprobamos que el usuario tiene <strong>SeBackupPrivilege</strong> y <strong>SeRestorePrivilege</strong>, lo cual podemos explotar.</p>
+            <p>Estos privilegios permiten realizar copias de seguridad y restauraciones del sistema, lo que es útil para obtener archivos sensibles, en este caso SAM y SYSTEM.</p>
+            <ul>
+              <li><strong style="color:aquamarine">SeBackupPrivilege</strong>: Permite realizar copias de seguridad de archivos y directorios, incluso si el usuario no tiene permisos de lectura sobre ellos.</li>
+              <li><strong style="color:aquamarine">SeRestorePrivilege</strong>: Permite restaurar archivos y directorios desde una copia de seguridad, incluso si el usuario no tiene permisos de escritura sobre ellos.</li>
+              <li><strong style="color:aquamarine">SAM</strong>: Archivo que contiene la información de cuentas de usuario y contraseñas en formato hash.</li>
+              <li><strong style="color:aquamarine">SYSTEM</strong>: Archivo que contiene información crítica del sistema operativo y la configuración de seguridad (incluye la clave necesaria para descifrar SAM).</li>
+            </ul>
+            <br>
+            <p>Como usuarios normales no tendríamos acceso a estos archivos, pero gracias a nuestros privilegios podemos crear un respaldo de ellos en un lugar accesible para nosotros y así explotarlo:</p>
+            <pre><code class="language-bash">reg save HKLM\SAM SAM</code></pre>
+            <pre><code class="language-bash">reg save HKLM\SYSTEM SYSTEM</code></pre>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/cicada/cicada_backup.webp" alt="Creación de respaldos de los archivos SAM y SYSTEM" loading="lazy">
+            </div>
+            <br>
+            <p>Una vez creados los respaldos, los descargamos a nuestro sistema local para obtener los hashes del usuario Administrator:</p>
+            <pre><code class="language-bash">download SAM</code></pre>
+            <pre><code class="language-bash">download SYSTEM</code></pre>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/cicada/cicada_download.webp" alt="Descarga de los archivos SAM y SYSTEM a nuestro sistema local" loading="lazy">
+            </div>
+            <br>
+            <p>Con los respaldos en nuestra máquina local podemos descifrar su contenido y obtener los hashes de las contraseñas. Para esto usamos la herramienta secretsdump.py:</p>
+            <pre><code class="language-bash">sudo python3 /usr/share/doc/python3-impacket/examples/secretsdump.py -sam SAM -system SYSTEM LOCAL</code></pre>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/cicada/cicada_secretsdump.webp" alt="Uso de secretsdump.py para obtener los hashes de las contraseñas" loading="lazy">
+            </div>
+            <br>
+            <p>Con el hash NTLM del Administrator no necesitamos crackearlo: podemos usarlo directamente (Pass-the-Hash) con evil-winrm para obtener acceso al sistema y la última bandera:</p>
+            <pre><code class="language-bash">evil-winrm -u 'Administrator' -H '&lt;hash_NTLM&gt;' -i 'cicada.htb'</code></pre>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/cicada/cicada_flag2.webp" alt="Obtención de la segunda bandera en el servidor" loading="lazy">
+            </div>
+          </section>
+
+          <section id="esquema">
+            <h2>Esquema</h2>
+            <p>En caso de que se hayan perdido en el proceso, hice un esquema para que sea más fácil entender el flujo de la explotación:</p>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/cicada/cicada_scheme.webp" alt="Esquema del flujo de explotación de la máquina Cicada" loading="lazy">
+            </div>
+          </section>
+
+          <section id="herramientas">
+            <h2>Herramientas</h2>
+            <ul>
+              <li>nmap: Se usó para el escaneo de puertos y servicios</li>
+              <li>netexec: Se usó para la enumeración y explotación de servicios SMB y LDAP</li>
+              <li>smbclient: Se usó para interactuar con los recursos compartidos</li>
+              <li>evil-winrm: Se usó para obtener acceso remoto por WinRM</li>
+              <li>secretsdump.py: Se usó para extraer los hashes de las contraseñas</li>
+            </ul>
+            <p>Con esto concluimos la máquina Cicada, de dificultad fácil en Windows, la cual se enfoca principalmente en la explotación de información sensible expuesta en servicios SMB.</p>
+            <p>
+              <span style="font-family:'Fira Code',monospace;color:aquamarine;user-select:none">C:\&gt;</span> También pueden visitar el video explicativo de la máquina en mi canal de YouTube:
+              <a href="https://youtu.be/1ChPhH4Uff4" target="_blank" rel="noopener noreferrer">Resolución de la Máquina Cicada | HTB</a>
+            </p>
+          </section>
+
+        </article>
+
+        <footer class="post-footer">
+          <span class="post-date"><time datetime="2026-11-05">2026-11-05</time></span>
+          <div class="post-social">
+            <p>[ contact ]</p>
+            <a href="https://www.twitch.tv/kallrize" target="_blank" rel="noopener noreferrer">twitch</a>
+            <a href="https://www.youtube.com/@kallrizeklr5364" target="_blank" rel="noopener noreferrer">Youtube</a>
+            <a href="https://www.linkedin.com/in/gabrielp%C3%A9rez-959645213" target="_blank" rel="noopener noreferrer">linkedin</a>
+          </div>
+        </footer>
+      </div>
+      <br>
+    </section>
+  </main>
+</body>
+</html>
