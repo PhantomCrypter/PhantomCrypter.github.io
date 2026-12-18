@@ -1,0 +1,251 @@
+---
+---
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Martini AD | HTB</title>
+
+  <meta name="description" content="Writeup de la máquina Martini AD de Hack Smarter: enumeración, explotación y escalada de privilegios." />
+  <meta property="og:title" content="Martini AD | Hack Smarter" />
+  <meta property="og:description" content="Writeup de la máquina Martini AD de Hack Smarter: enumeración, explotación y escalada de privilegios." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://phantomcrypter.github.io/writeups/martini.html" />
+  <meta property="og:image" content="https://phantomcrypter.github.io/assets/img/og-default.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png" />
+
+  <!-- Estilos principales -->
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <!-- Fuente y resaltado de código -->
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
+  <script defer>document.addEventListener('DOMContentLoaded', function () { hljs.highlightAll(); });</script>
+</head>
+<body class="glitch-bg">
+  {% include nav.html %}
+
+  <main class="blog-container">
+    <section class="blog-post">
+      <div class="terminal-box">
+        <a href="../writeups.html">← Volver a Writeups</a>
+        <h1>Martini AD // Windows // Easy // Hack Smarter</h1>
+
+        <div class="img-placeholder">
+          <img src="../assets/img/writeups/martini/martini_banner.webp" alt="Banner de la máquina Martini AD de Hack Smarter">
+        </div>
+
+        <article>
+
+          <section id="introduccion">
+            <p>Para esta vez traigo una guía de la máquina Martini AD de la plataforma Hack Smarter, aprovechando que para su primer Cyber Advent la han colocado gratis para todo el mundo.</p>
+          </section>
+
+          <section id="reconocimiento">
+            <h2>Fase de reconocimiento</h2>
+            <p>Como siempre, comenzamos con un escaneo de puertos para identificar los servicios que están corriendo en la máquina objetivo:</p>
+            <pre><code class="language-bash">sudo nmap -sS -p- --open --min-rate 5000 10.1.1.160 -Pn -oG Ports</code></pre>
+            <ul>
+              <li><strong style="color:aquamarine">-sS</strong>: Escaneo SYN (más rápido y discreto)</li>
+              <li><strong style="color:aquamarine">-p-</strong>: Escaneo de todos los puertos</li>
+              <li><strong style="color:aquamarine">--open</strong>: Mostrar solo puertos abiertos</li>
+              <li><strong style="color:aquamarine">--min-rate 5000</strong>: Establecer una tasa mínima de paquetes por segundo</li>
+              <li><strong style="color:aquamarine">-Pn</strong>: Omite el ping de host, lo que hace que el escaneo sea más rápido</li>
+              <li><strong style="color:aquamarine">-oG Ports</strong>: Guardar los resultados en formato Grepable</li>
+            </ul>
+            <br>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/martini/nmap.webp" alt="Resultado del escaneo de puertos con Nmap" loading="lazy">
+            </div>
+            <br>
+            <p>Una vez identificados los puertos abiertos, podemos proceder con un análisis más detallado de cada uno de ellos:</p>
+            <pre><code class="language-bash">nmap -sC -sV -p 53,135,139,445,3389,5985,49667,49680,49699 10.1.1.160 -oN Versions</code></pre>
+            <ul>
+              <li><strong style="color:aquamarine">-sC</strong>: Ejecuta scripts de Nmap para obtener información adicional sobre los servicios</li>
+              <li><strong style="color:aquamarine">-sV</strong>: Detecta la versión del servicio que está corriendo en cada puerto</li>
+              <li><strong style="color:aquamarine">-p 53,135,139,445,3389,5985,49667,49680,49699</strong>: Escanea solo los puertos identificados como abiertos previamente</li>
+              <li><strong style="color:aquamarine">-oN Versions</strong>: Guardar los resultados en un archivo de texto con formato legible</li>
+            </ul>
+            <br>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/martini/nmap_versions.webp" alt="Resultado del escaneo de versiones con Nmap" loading="lazy">
+            </div>
+            <br>
+            <p>Con esto ya vemos información interesante, como el uso de SMB para compartir directorios y WinRM para acceder a una consola remota.</p>
+            <p>Además podemos ver el nombre del dominio al que pertenece la máquina, por lo que vamos a agregar esos datos al archivo <code>/etc/hosts</code>:</p>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/martini/hosts.webp" alt="Archivo /etc/hosts con el dominio agregado" loading="lazy">
+            </div>
+          </section>
+
+          <section id="enumeracion-smb">
+            <h2>Enumeración de SMB</h2>
+            <p>Con esos datos agregados se puede empezar a analizar los recursos compartidos.</p>
+            <p>Primero uso Netexec con credenciales nulas, pero como se puede observar solo se pueden listar los recursos, sin acceso a su contenido:</p>
+            <pre><code class="language-bash">nxc smb 10.1.1.160 -u '' -p '' --shares</code></pre>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/martini/netexec.webp" alt="Resultado del comando nxc smb para listar recursos compartidos" loading="lazy">
+            </div>
+            <br>
+            <p>Al igual que Linux, Windows también tiene usuarios por defecto, por lo que procedo a hacer lo mismo pero con el usuario <strong>Guest</strong> y contraseña vacía:</p>
+            <pre><code class="language-bash">nxc smb 10.1.1.160 -u 'Guest' -p '' --shares</code></pre>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/martini/netexec_guest.webp" alt="Resultado del comando nxc smb con usuario Guest para listar recursos compartidos" loading="lazy">
+            </div>
+            <br>
+            <p>Con el usuario Guest tenemos permisos de lectura y escritura en la carpeta <strong>notes</strong>.</p>
+            <p>Esto significa que podemos usar smbclient para acceder a la carpeta compartida y ver qué hay dentro:</p>
+            <pre><code class="language-bash">smbclient //10.1.1.160/notes -U 'Guest%'</code></pre>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/martini/smbclient.webp" alt="Acceso a la carpeta compartida notes con smbclient" loading="lazy">
+            </div>
+            <br>
+            <p>Dentro vemos un archivo llamado <strong>notes.txt</strong>, que podemos descargar con <code>get</code> para ver su contenido en local.</p>
+            <p>Al final del archivo hay un apartado llamado <strong>creds</strong> que contiene las credenciales <strong>mprice:*martini*</strong> (los asteriscos forman parte de la contraseña).</p>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/martini/notes.webp" alt="Contenido del archivo notes.txt con las credenciales mprice:*martini*" loading="lazy">
+            </div>
+            <br>
+            <p>Con estas credenciales compruebo si hay alguna carpeta nueva a la cual podamos acceder:</p>
+            <pre><code class="language-bash">nxc smb 10.1.1.160 -u 'mprice' -p '*martini*' --shares</code></pre>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/martini/netexec_mprice.webp" alt="Resultado del comando nxc smb con usuario mprice para listar recursos compartidos" loading="lazy">
+            </div>
+          </section>
+
+          <section id="enumeracion-ad">
+            <h2>Enumeración del dominio</h2>
+            <p>Como no parece haber nada nuevo, podemos listar los usuarios del dominio y confirmar si hay información sensible expuesta:</p>
+            <pre><code class="language-bash">nxc ldap 10.1.1.160 -u 'mprice' -p '*martini*' --users</code></pre>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/martini/netexec_mprice_ldap.webp" alt="Resultado del comando nxc ldap con usuario mprice para listar usuarios" loading="lazy">
+            </div>
+            <br>
+            <p>Como tampoco hay nada interesante, vamos a usar BloodHound para hacer un análisis más profundo del AD.</p>
+            <p>Primero hay que recolectar los datos necesarios para que BloodHound pueda analizar el dominio:</p>
+            <pre><code class="language-bash">bloodyad -d dry.martini.bars -i 10.1.1.160 -u 'mprice' -p '*martini*' get bloodhound</code></pre>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/martini/bloodyad.webp" alt="Resultado del comando bloodyad para recolectar datos para BloodHound" loading="lazy">
+            </div>
+            <br>
+            <p>Una vez extraídos los datos y subidos a BloodHound, buscamos el usuario mprice y lo marcamos como <em>owned</em>:</p>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/martini/bloodhound.webp" alt="Interfaz de BloodHound mostrando el usuario mprice marcado como owned" loading="lazy">
+            </div>
+            <br>
+            <p>Usando el panel desplegable de la derecha podemos ver información del usuario, como los grupos a los que pertenece:</p>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/martini/bloodhound_groups.webp" alt="Interfaz de BloodHound mostrando los grupos a los que pertenece el usuario mprice" loading="lazy">
+            </div>
+            <br>
+            <p>Como se observa, el usuario no pertenece a ningún grupo privilegiado.</p>
+            <p>El siguiente paso es usar las consultas (queries) de BloodHound para buscar quiénes son los Domain Admins dentro del dominio:</p>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/martini/bloodhound_domain_admins.webp" alt="Interfaz de BloodHound mostrando los Domain Admins dentro del dominio" loading="lazy">
+            </div>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/martini/bloodhound_query.webp" alt="Interfaz de BloodHound mostrando la query utilizada para buscar los Domain Admins" loading="lazy">
+            </div>
+            <br>
+            <p>Una vez identificados los Domain Admins, buscamos si dentro del dominio existen usuarios vulnerables a Kerberoasting (kerberoastable). Esto se hace con las mismas consultas de antes:</p>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/martini/bloodhound_kerberoasted.webp" alt="Interfaz de BloodHound mostrando los usuarios kerberoastable dentro del dominio" loading="lazy">
+            </div>
+          </section>
+
+          <section id="kerberoasting">
+            <h2>Kerberoasting</h2>
+            <p>Para explotar el Kerberoasting podemos usar otra vez <strong>Netexec</strong> y facilitar el proceso:</p>
+            <pre><code class="language-bash">nxc ldap 10.1.1.160 -u 'mprice' -p '*martini*' --kerberoasting kerberoast.txt</code></pre>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/martini/netexec_kerberoasting.webp" alt="Resultado del comando nxc ldap para realizar kerberoasting y guardar los hashes en kerberoast.txt" loading="lazy">
+            </div>
+            <br>
+            <p>El hash queda guardado en <code>kerberoast.txt</code> (en la imagen se muestra resaltado en amarillo el hash del usuario <strong>ATHENA_SVC</strong>), listo para crackearlo con hashcat:</p>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/martini/kerberoast_hashes.webp" alt="Contenido del archivo kerberoast.txt con los hashes obtenidos del kerberoasting" loading="lazy">
+            </div>
+            <br>
+            <pre><code class="language-bash">hashcat -m 13100 kerberoast.txt /usr/share/wordlists/rockyou.txt</code></pre>
+            <ul>
+              <li><strong style="color:aquamarine">-m 13100</strong>: Modo de hash para Kerberos 5 TGS-REP (etype 23)</li>
+            </ul>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/martini/hashcat.webp" alt="Resultado del comando hashcat para crackear los hashes obtenidos del kerberoasting" loading="lazy">
+            </div>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/martini/hashcat_cracked.webp" alt="Hash crackeado con hashcat mostrando al final la contraseña de ATHENA_SVC" loading="lazy">
+            </div>
+            <br>
+            <p>Al final del hash aparece la contraseña en texto claro: <strong>1dirtymartini</strong>.</p>
+            <p>Probando la validez de las credenciales de ATHENA_SVC vemos que son válidas, pero no nos dan contenido nuevo en los recursos compartidos:</p>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/martini/netexec_athena_svc_kerberoast.webp" alt="Resultado del comando nxc smb con el usuario ATHENA_SVC y la contraseña crackeada para listar recursos compartidos" loading="lazy">
+            </div>
+          </section>
+
+          <section id="reutilizacion-de-credenciales">
+            <h2>Reutilización de credenciales</h2>
+            <p>Para este punto podemos marcar el nuevo usuario como <em>owned</em> y analizarlo en BloodHound.</p>
+            <p>Si ponemos atención a los nombres, el de este usuario y el de <strong>athena.t0</strong> son parecidos, por lo que podemos probar si hay reutilización de contraseña:</p>
+            <pre><code class="language-bash">nxc smb 10.1.1.160 -u 'athena.t0' -p '1dirtymartini' --shares</code></pre>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/martini/netexec_athena_svc.webp" alt="Resultado del comando nxc smb con el usuario athena.t0 y la contraseña crackeada para listar recursos compartidos" loading="lazy">
+            </div>
+            <br>
+            <p>Como vemos en los resultados sí hay reutilización de credenciales, por lo que podemos hacer uso del usuario <strong>athena.t0</strong>. Además aparece <strong>Pwn3d!</strong>, lo que indica que tiene privilegios administrativos sobre el equipo.</p>
+            <p>Si en BloodHound se revisa a qué grupos pertenece, vemos que pertenece a Remote Desktop Users y Remote Management Users, por lo que podemos intentar acceder al sistema de forma remota:</p>
+            <pre><code class="language-bash">evil-winrm -u 'athena.t0' -p '1dirtymartini' -i 10.1.1.160</code></pre>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/martini/evil-winrm.webp" alt="Resultado del comando evil-winrm para acceder al sistema de manera remota con el usuario athena.t0" loading="lazy">
+            </div>
+          </section>
+
+          <section id="volcado-ntds">
+            <h2>Volcado de NTDS y Pass-the-Hash</h2>
+            <p>Para completar esta bandera debemos conseguir el hash KRBTGT NT del Administrator. Para lograrlo usamos nuevamente Netexec con las credenciales de athena.t0 y volcamos el NTDS:</p>
+            <pre><code class="language-bash">nxc smb 10.1.1.160 -u 'athena.t0' -p '1dirtymartini' --ntds --timeout 30</code></pre>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/martini/netexec_ntds.webp" alt="Resultado del comando nxc smb con el usuario athena.t0 para obtener los hashes del NTDS.dit" loading="lazy">
+            </div>
+            <br>
+            <p>Con el hash NT del Administrator podemos intentar acceder de forma remota mediante Pass-the-Hash para comprobar si funciona:</p>
+            <pre><code class="language-bash">evil-winrm -u 'administrator' -H '&lt;hash_NT_administrator&gt;' -i 10.1.1.160</code></pre>
+            <div class="img-placeholder">
+              <img src="../assets/img/writeups/martini/evil-winrm_pass-the-hash.webp" alt="Resultado del comando evil-winrm para acceder al sistema de manera remota con el hash obtenido" loading="lazy">
+            </div>
+            <br>
+            <p>Y con esto habríamos completado el reto en su totalidad.</p>
+          </section>
+
+          <section id="herramientas">
+            <h2>Herramientas</h2>
+            <ul>
+              <li>nmap: Se usó para el escaneo de puertos y servicios</li>
+              <li>netexec: Se usó para la enumeración de SMB y LDAP, el kerberoasting y el volcado del NTDS</li>
+              <li>smbclient: Se usó para interactuar con los recursos compartidos</li>
+              <li>bloodyAD y BloodHound: Se usaron para recolectar y analizar las relaciones dentro del dominio</li>
+              <li>hashcat: Se usó para crackear el hash obtenido del kerberoasting</li>
+              <li>evil-winrm: Se usó para obtener acceso remoto por WinRM</li>
+            </ul>
+          </section>
+
+        </article>
+
+        <footer class="post-footer">
+          <span class="post-date"><time datetime="2026-12-17">2026-12-17</time></span>
+          <div class="post-social">
+            <p>[ contact ]</p>
+            <a href="https://www.twitch.tv/kallrize" target="_blank" rel="noopener noreferrer">twitch</a>
+            <a href="https://www.youtube.com/@kallrizeklr5364" target="_blank" rel="noopener noreferrer">Youtube</a>
+            <a href="https://www.linkedin.com/in/gabrielp%C3%A9rez-959645213" target="_blank" rel="noopener noreferrer">linkedin</a>
+          </div>
+        </footer>
+      </div>
+      <br>
+    </section>
+  </main>
+</body>
+</html>
