@@ -43,12 +43,14 @@
             <p>La idea de este artículo es mostrar las diversas técnicas de escalada de privilegios en Linux que he conocido y utilizado a lo largo de mi carrera.</p>
             <p>Tomando esto en cuenta, se asume que, conforme pase el tiempo y se hagan conocidas más técnicas o explotaciones, el artículo irá creciendo.</p>
             <p>Otro dato importante es que el orden en el que se presentan las técnicas es el que yo uso a la hora de revisar el sistema, para asegurarme de no dejar nada por fuera.</p>
+            <br>
           </section>
 
           <section id="id">
             <h2>ID</h2>
             <p>Primero uso el comando <strong>id</strong> para ver los grupos a los que pertenezco, por si llegara a ser parte de un grupo privilegiado, como <strong>sudo</strong> o <strong>wheel</strong>.</p>
             <pre><code class="language-bash">id</code></pre>
+            <br>
           </section>
 
           <section id="lxd">
@@ -57,6 +59,7 @@
             <ul>
               <li><a href="https://phantomcrypter.github.io/notes/lxd.html">Escalación de privilegios por LXD</a></li>
             </ul>
+            <br>
           </section>
 
           <section id="adm">
@@ -65,6 +68,7 @@
             <p>Para esto uso estos comandos, que me ayudan a filtrar la información:</p>
             <pre><code class="language-bash">grep -ri "password" /var/log/ 2>/dev/null
 grep -r 'comm="su" ' /var/log/audit 2>/dev/null</code></pre>
+            <br>
           </section>
 
           <section id="sudo-l">
@@ -72,6 +76,7 @@ grep -r 'comm="su" ' /var/log/audit 2>/dev/null</code></pre>
             <p>El comando <strong>sudo -l</strong> permite ver si puedo ejecutar comandos o scripts con privilegios elevados, lo cual puede ser útil para identificar posibles vías de escalada.</p>
             <pre><code class="language-bash">sudo -l</code></pre>
             <p>En caso de encontrar alguno, por ejemplo python, uno se puede apoyar en la página de GTFOBins (<a href="https://gtfobins.github.io/" target="_blank" rel="noopener noreferrer">https://gtfobins.github.io/</a>) para ver cómo aprovechar esta explotación.</p>
+            <br>
           </section>
 
           <section id="suid">
@@ -79,6 +84,7 @@ grep -r 'comm="su" ' /var/log/audit 2>/dev/null</code></pre>
             <p>El siguiente comando permite buscar archivos con permisos SUID, los cuales pueden ser explotados para obtener privilegios elevados:</p>
             <pre><code class="language-bash">find / -perm -4000 -type f 2>/dev/null</code></pre>
             <p>En esta explotación también está la posibilidad de utilizar páginas como <strong>GTFOBins</strong> para identificar cómo explotar estos archivos.</p>
+            <br>
           </section>
 
           <section id="capabilities">
@@ -86,6 +92,7 @@ grep -r 'comm="su" ' /var/log/audit 2>/dev/null</code></pre>
             <p>El siguiente comando permite listar las capabilities de los archivos en el sistema, lo cual puede revelar posibles vectores de escalada de privilegios:</p>
             <pre><code class="language-bash">getcap -r / 2>/dev/null</code></pre>
             <p>En caso de encontrar alguna, se puede utilizar la página de GTFOBins (<a href="https://gtfobins.github.io/" target="_blank" rel="noopener noreferrer">https://gtfobins.github.io/</a>) para ver cómo aprovechar esta explotación.</p>
+            <br>
           </section>
 
           <section id="puertos">
@@ -94,12 +101,14 @@ grep -r 'comm="su" ' /var/log/audit 2>/dev/null</code></pre>
             <pre><code class="language-bash">netstat -tulpn</code></pre>
             <p>También con <strong>ss -tulpn</strong> se puede ver la información de los puertos en uso.</p>
             <pre><code class="language-bash">ss -tulpn</code></pre>
+            <br>
           </section>
 
           <section id="kernel">
             <h2>Enumeración de kernel</h2>
             <p>La enumeración del kernel puede revelar vulnerabilidades conocidas que pueden ser explotadas para obtener privilegios elevados:</p>
             <pre><code class="language-bash">uname -a</code></pre>
+            <br>
           </section>
 
           <section id="sudo-version">
@@ -110,12 +119,14 @@ grep -r 'comm="su" ' /var/log/audit 2>/dev/null</code></pre>
             <ul>
               <li><a href="https://phantomcrypter.github.io/notes/sudo-1.9.14-1.9.17.html">Escalación de privilegios por Sudo 1.9.14 - 1.9.17</a></li>
             </ul>
+            <br>
           </section>
 
           <section id="informacion-sensible">
             <h2>Revisar carpetas y archivos en busca de información sensible</h2>
             <p>Revisar carpetas y archivos es importante, ya que pueden existir notas o archivos de configuración con información útil.</p>
             <p>Carpetas en las que suelo fijarme son <code>/var/mail</code> y <code>/opt</code>.</p>
+            <br>
           </section>
 
         </article>
