@@ -1,0 +1,136 @@
+---
+---
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linux Privilege Escalation</title>
+
+  <meta name="description" content="Técnicas de escalada de privilegios en Linux." />
+  <meta property="og:title" content="Linux Privilege Escalation" />
+  <meta property="og:description" content="Técnicas de escalada de privilegios en Linux." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://phantomcrypter.github.io/notes/linux-privesc.html" />
+  <meta property="og:image" content="https://phantomcrypter.github.io/assets/img/og-default.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png" />
+
+  <!-- Estilos principales -->
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <!-- Fuente y resaltado de código -->
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
+  <script defer>document.addEventListener('DOMContentLoaded', function () { hljs.highlightAll(); });</script>
+</head>
+<body class="glitch-bg">
+  {% include nav.html %}
+
+  <main class="blog-container">
+    <section class="blog-post">
+      <div class="terminal-box">
+        <a href="../notes.html">← Volver a las Notas</a>
+        <h1>Linux Privilege Escalation</h1>
+
+        <div class="img-placeholder">
+          <img src="../assets/img/notes/linux-privesc_banner.webp" alt="Banner de Linux Privilege Escalation: un guardián kitsune sentado en un trono rodeado de pingüinos, con terminales mostrando sudo -l e id como root">
+        </div>
+
+        <article>
+
+          <section id="introduccion">
+            <p>La idea de este artículo es mostrar las diversas técnicas de escalada de privilegios en Linux que he conocido y utilizado a lo largo de mi carrera.</p>
+            <p>Tomando esto en cuenta, se asume que, conforme pase el tiempo y se hagan conocidas más técnicas o explotaciones, el artículo irá creciendo.</p>
+            <p>Otro dato importante es que el orden en el que se presentan las técnicas es el que yo uso a la hora de revisar el sistema, para asegurarme de no dejar nada por fuera.</p>
+          </section>
+
+          <section id="id">
+            <h2>ID</h2>
+            <p>Primero uso el comando <strong>id</strong> para ver los grupos a los que pertenezco, por si llegara a ser parte de un grupo privilegiado, como <strong>sudo</strong> o <strong>wheel</strong>.</p>
+            <pre><code class="language-bash">id</code></pre>
+          </section>
+
+          <section id="lxd">
+            <h2>Escalación por el grupo LXD</h2>
+            <p>En caso de pertenecer al grupo <strong>lxd</strong> se puede intentar esta vía de explotación, la cual tengo documentada en el siguiente artículo:</p>
+            <ul>
+              <li><a href="https://phantomcrypter.github.io/notes/lxd.html">Escalación de privilegios por LXD</a></li>
+            </ul>
+          </section>
+
+          <section id="adm">
+            <h2>Escalación por grupo adm</h2>
+            <p>En caso de pertenecer al grupo <strong>adm</strong>, algo que he visto que es bueno revisar son los logs del sistema, ya que a menudo contienen información sensible que puede ser utilizada para obtener privilegios elevados.</p>
+            <p>Para esto uso estos comandos, que me ayudan a filtrar la información:</p>
+            <pre><code class="language-bash">grep -ri "password" /var/log/ 2>/dev/null
+grep -r 'comm="su" ' /var/log/audit 2>/dev/null</code></pre>
+          </section>
+
+          <section id="sudo-l">
+            <h2>Sudo -l</h2>
+            <p>El comando <strong>sudo -l</strong> permite ver si puedo ejecutar comandos o scripts con privilegios elevados, lo cual puede ser útil para identificar posibles vías de escalada.</p>
+            <pre><code class="language-bash">sudo -l</code></pre>
+            <p>En caso de encontrar alguno, por ejemplo python, uno se puede apoyar en la página de GTFOBins (<a href="https://gtfobins.github.io/" target="_blank" rel="noopener noreferrer">https://gtfobins.github.io/</a>) para ver cómo aprovechar esta explotación.</p>
+          </section>
+
+          <section id="suid">
+            <h2>Usar find para buscar permisos SUID</h2>
+            <p>El siguiente comando permite buscar archivos con permisos SUID, los cuales pueden ser explotados para obtener privilegios elevados:</p>
+            <pre><code class="language-bash">find / -perm -4000 -type f 2>/dev/null</code></pre>
+            <p>En esta explotación también está la posibilidad de utilizar páginas como <strong>GTFOBins</strong> para identificar cómo explotar estos archivos.</p>
+          </section>
+
+          <section id="capabilities">
+            <h2>Listar capabilities</h2>
+            <p>El siguiente comando permite listar las capabilities de los archivos en el sistema, lo cual puede revelar posibles vectores de escalada de privilegios:</p>
+            <pre><code class="language-bash">getcap -r / 2>/dev/null</code></pre>
+            <p>En caso de encontrar alguna, se puede utilizar la página de GTFOBins (<a href="https://gtfobins.github.io/" target="_blank" rel="noopener noreferrer">https://gtfobins.github.io/</a>) para ver cómo aprovechar esta explotación.</p>
+          </section>
+
+          <section id="puertos">
+            <h2>Ver puertos internos abiertos o en uso</h2>
+            <p>El comando <strong>netstat -tulpn</strong> permite ver los puertos abiertos y en uso en el sistema, lo cual puede revelar servicios internos vulnerables (por ejemplo, los que solo escuchan en 127.0.0.1) que pueden ser explotados para obtener privilegios elevados.</p>
+            <pre><code class="language-bash">netstat -tulpn</code></pre>
+            <p>También con <strong>ss -tulpn</strong> se puede ver la información de los puertos en uso.</p>
+            <pre><code class="language-bash">ss -tulpn</code></pre>
+          </section>
+
+          <section id="kernel">
+            <h2>Enumeración de kernel</h2>
+            <p>La enumeración del kernel puede revelar vulnerabilidades conocidas que pueden ser explotadas para obtener privilegios elevados:</p>
+            <pre><code class="language-bash">uname -a</code></pre>
+          </section>
+
+          <section id="sudo-version">
+            <h2>Escalación de privilegios con versiones de Sudo entre 1.9.14 y 1.9.17</h2>
+            <p>Para saber la versión de Sudo instalada se puede usar:</p>
+            <pre><code class="language-bash">sudo -V</code></pre>
+            <p>En caso de encontrar una versión de Sudo entre 1.9.14 y 1.9.17 se puede intentar la vía de explotación descrita en el siguiente artículo:</p>
+            <ul>
+              <li><a href="https://phantomcrypter.github.io/notes/sudo-1.9.14-1.9.17.html">Escalación de privilegios por Sudo 1.9.14 - 1.9.17</a></li>
+            </ul>
+          </section>
+
+          <section id="informacion-sensible">
+            <h2>Revisar carpetas y archivos en busca de información sensible</h2>
+            <p>Revisar carpetas y archivos es importante, ya que pueden existir notas o archivos de configuración con información útil.</p>
+            <p>Carpetas en las que suelo fijarme son <code>/var/mail</code> y <code>/opt</code>.</p>
+          </section>
+
+        </article>
+
+        <footer class="post-footer">
+          <span class="post-date"><time datetime="2026-12-26">2026-12-26</time></span>
+          <div class="post-social">
+            <p>[ contact ]</p>
+            <a href="https://www.twitch.tv/kallrize" target="_blank" rel="noopener noreferrer">twitch</a>
+            <a href="https://www.youtube.com/@kallrizeklr5364" target="_blank" rel="noopener noreferrer">Youtube</a>
+            <a href="https://www.linkedin.com/in/gabrielp%C3%A9rez-959645213" target="_blank" rel="noopener noreferrer">linkedin</a>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
